@@ -1,18 +1,24 @@
-from pyduinocli.commands.base import CommandBase
-from pyduinocli.constants import commands
-from pyduinocli.constants import flags
+from .abc import ExecutableCommand
+from ..parameters import Argument, Flag, StrArgument, BoolFlag, StrFlag, CommaSeparatedStrListFlag
 
 
-class DaemonCommand(CommandBase):
+class DaemonCommand(ExecutableCommand):
     """
     This class wraps the call to the :code:`daemon` command of :code:`arduino-cli`.
     """
 
-    def __init__(self, base_args):
-        CommandBase.__init__(self, base_args)
-        self._base_args.append(commands.DAEMON)
+    def __init__(self,
+                 *args: Argument,
+                 **flags: Flag):
+        super().__init__(*args, StrArgument("daemon"), **flags)
 
-    def __call__(self, daemonize=None, port=None, debug=None, debug_filter=None, debug_file=None):
+    def __call__(self,
+                 /,
+                 daemonize: bool | None = None,
+                 debug: bool | None = None,
+                 debug_file: str | None = None,
+                 debug_filter: list[str] | None = None,
+                 port: str | None = None):
         """
         Calls the :code:`daemon` command
 
@@ -29,15 +35,10 @@ class DaemonCommand(CommandBase):
         :return: The output of the related command
         :rtype: dict
         """
-        args = []
-        if daemonize is True:
-            args.append(flags.DAEMONIZE)
-        if port:
-            args.extend([flags.PORT, CommandBase._strip_arg(str(port))])
-        if debug is True:
-            args.append(flags.DEBUG)
-        if debug_filter:
-            args.extend([flags.DEBUG_FILTER, CommandBase._strip_arg(debug_filter)])
-        if debug_file:
-            args.extend([flags.DEBUG_FILE, CommandBase._strip_arg(debug_file)])
-        return self._exec(args)
+        return self._execute(
+            daemonize=BoolFlag(daemonize),
+            debug=BoolFlag(debug),
+            debug_file=StrFlag(debug_file),
+            debug_filter=CommaSeparatedStrListFlag(debug_filter),
+            port=StrFlag(port)
+        )

@@ -1,18 +1,27 @@
-from pyduinocli.commands.base import CommandBase
-from pyduinocli.constants import commands
-from pyduinocli.constants import flags
+from .abc import ExecutableCommand
+from ..parameters import Argument, Flag, StrArgument, BoolFlag
 
 
-class UpgradeCommand(CommandBase):
+class UpgradeCommand(ExecutableCommand):
     """
     This class wraps the call to the :code:`upgrade` command of :code:`arduino-cli`.
     """
 
-    def __init__(self, base_args):
-        CommandBase.__init__(self, base_args)
-        self._base_args.append(commands.UPGRADE)
+    def __init__(
+        self,
+        *args: Argument,
+        **flags: Flag
+    ):
+        super().__init__(*args, StrArgument("upgrade"), **flags)
 
-    def __call__(self, run_post_install=None, skip_post_install=None, run_pre_uninstall=None, skip_pre_uninstall=None):
+    def __call__(
+        self,
+        /,
+        run_post_install: bool | None = None,
+        run_pre_uninstall: bool | None = None,
+        skip_post_install: bool | None = None,
+        skip_pre_uninstall: bool | None = None
+    ):
         """
         Calls the :code:`upgrade` command
 
@@ -27,13 +36,9 @@ class UpgradeCommand(CommandBase):
         :return: The output of the related command
         :rtype: dict
         """
-        args = []
-        if run_post_install is True:
-            args.append(flags.RUN_POST_INSTALL)
-        if skip_post_install is True:
-            args.append(flags.SKIP_POST_INSTALL)
-        if run_pre_uninstall is True:
-            args.append(flags.RUN_PRE_UNINSTALL)
-        if skip_pre_uninstall is True:
-            args.append(flags.SKIP_PRE_UNINSTALL)
-        return self._exec(args)
+        return self._execute(
+            run_post_install=BoolFlag(run_post_install),
+            run_pre_uninstall=BoolFlag(run_pre_uninstall),
+            skip_post_install=BoolFlag(skip_post_install),
+            skip_pre_uninstall=BoolFlag(skip_pre_uninstall)
+        )

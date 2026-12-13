@@ -1,15 +1,18 @@
-from pyduinocli.commands.base import CommandBase
-from pyduinocli.constants import commands
+from .abc import ExecutableCommand
+from ..parameters import Argument, Flag, StrArgument
 
 
-class OutdatedCommand(CommandBase):
+class OutdatedCommand(ExecutableCommand):
     """
     This class wraps the call to the :code:`outdated` command of :code:`arduino-cli`.
     """
 
-    def __init__(self, base_args):
-        CommandBase.__init__(self, base_args)
-        self._base_args.append(commands.OUTDATED)
+    def __init__(
+        self,
+        *args: Argument,
+        **flags: Flag
+    ):
+        super().__init__(*args, StrArgument("outdated"), **flags)
 
     def __call__(self):
         """
@@ -18,4 +21,4 @@ class OutdatedCommand(CommandBase):
         :return: The output of the related command
         :rtype: dict
         """
-        return self._exec([])
+        return self._execute()

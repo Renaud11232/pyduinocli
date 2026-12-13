@@ -1,24 +1,51 @@
-from pyduinocli.commands.base import CommandBase
-from pyduinocli.constants import commands
-from pyduinocli.constants import flags
+from parameters import BoolFlag
+from .abc import ExecutableCommand
+from ..parameters import Argument, Flag, StrArgument, CommaSeparatedStrStrDictFlag, StrFlag, IntFlag, CommaSeparatedStrListFlag, StrEnumEqualFlag, StrEnumFlag
+from ..options import ShowProperties, Warnings
 
 
-class CompileCommand(CommandBase):
+class CompileCommand(ExecutableCommand):
     """
     This class wraps the call to the :code:`compile` command of :code:`arduino-cli`.
     """
 
-    def __init__(self, base_args):
-        CommandBase.__init__(self, base_args)
-        self._base_args.append(commands.COMPILE)
+    def __init__(self,
+                 *args: Argument,
+                 **flags: Flag):
+        super().__init__(*args, StrArgument("compile"), **flags)
 
     def __call__(self,
-                 sketch, build_cache_path=None, build_path=None, build_properties=None, fqbn=None, output_dir=None,
-                 port=None, preprocess=None, show_properties=None, upload=None, verify=None,
-                 warnings=None, libraries=None, library=None, optimize_for_debug=None, export_binaries=None,
-                 programmer=None, clean=None, only_compilation_database=None, discovery_timeout=None, protocol=None,
-                 board_options=None, encrypt_key=None, keys_keychain=None, sign_key=None, dump_profile=None,
-                 profile=None, verbose=None):
+                 sketch: str | None = None,
+                 /,
+                 board_options: dict[str, str] | None = None,
+                 build_cache_path: str | None = None,
+                 build_path: str | None = None,
+                 build_property: dict[str, str] | None = None,
+                 clean: bool | None = None,
+                 discovery_timeout: str | None = None,
+                 dump_profile: bool | None = None,
+                 encrypt_key: str | None = None,
+                 export_binaries: bool | None = None,
+                 fqbn: str | None = None,
+                 jobs: int | None = None,
+                 keys_keychain: str | None = None,
+                 libraries: list[str] | None = None,
+                 library: list[str] | None = None,
+                 only_compilation_database: bool | None = None,
+                 optimize_for_debug: bool | None = None,
+                 output_dir: str | None = None,
+                 port: str | None = None,
+                 preprocess: bool | None = None,
+                 profile: str | None = None,
+                 programmer: str | None = None,
+                 protocol: str | None = None,
+                 quiet: bool | None = None,
+                 show_properties: ShowProperties | None = None,
+                 sign_key: str | None = None,
+                 upload: bool | None = None,
+                 verbose: bool | None = None,
+                 verify: bool | None = None,
+                 warnings: Warnings | None = None):
         """
         Calls the :code:`compile` command
 
@@ -28,8 +55,8 @@ class CompileCommand(CommandBase):
         :type build_cache_path: str or NoneType
         :param build_path: Path where to save compiled files. If omitted, a directory will be created in the default temporary path of your OS.
         :type build_path: str or NoneType
-        :param build_properties: Override build properties with custom values.
-        :type build_properties: list or NoneType
+        :param build_property: Override build properties with custom values.
+        :type build_property: list or NoneType
         :param fqbn: Fully Qualified Board Name, e.g.: arduino:avr:uno
         :type fqbn: str or NoneType
         :param output_dir: Save build artifacts in this directory.
@@ -81,67 +108,35 @@ class CompileCommand(CommandBase):
         :return: The output of the related command
         :rtype: dict
         """
-        args = []
-        if build_cache_path:
-            args.extend([flags.BUILD_CACHE_PATH, CommandBase._strip_arg(build_cache_path)])
-        if build_path:
-            args.extend([flags.BUILD_PATH, CommandBase._strip_arg(build_path)])
-        if build_properties:
-            for build_property in build_properties:
-                args.extend([flags.BUILD_PROPERTY, CommandBase._strip_arg(build_property)])
-        if fqbn:
-            args.extend([flags.FQBN, CommandBase._strip_arg(fqbn)])
-        if output_dir:
-            args.extend([flags.OUTPUT_DIR, CommandBase._strip_arg(output_dir)])
-        if port:
-            args.extend([flags.PORT, CommandBase._strip_arg(port)])
-        if preprocess is True:
-            args.append(flags.PREPROCESS)
-        if show_properties is True:
-            args.append(flags.SHOW_PROPERTIES)
-        elif show_properties:
-            args.append("%s=%s" % (flags.SHOW_PROPERTIES, CommandBase._strip_arg(show_properties)))
-        if upload is True:
-            args.append(flags.UPLOAD)
-        if verify is True:
-            args.append(flags.VERIFY)
-        if warnings:
-            args.extend([flags.WARNINGS, CommandBase._strip_arg(warnings)])
-        if libraries:
-            for l in libraries:
-                args.extend([flags.LIBRARIES, CommandBase._strip_arg(l)])
-        if library:
-            for l in library:
-                args.extend([flags.LIBRARY, CommandBase._strip_arg(l)])
-        if optimize_for_debug is True:
-            args.append(flags.OPTIMIZE_FOR_DEBUG)
-        if export_binaries is True:
-            args.append(flags.EXPORT_BINARIES)
-        if programmer:
-            args.extend([flags.PROGRAMMER, CommandBase._strip_arg(programmer)])
-        if clean is True:
-            args.append(flags.CLEAN)
-        if only_compilation_database is True:
-            args.append(flags.ONLY_COMPILATION_DATABASE)
-        if discovery_timeout:
-            args.extend([flags.DISCOVERY_TIMEOUT, CommandBase._strip_arg(discovery_timeout)])
-        if protocol:
-            args.extend([flags.PROTOCOL, CommandBase._strip_arg(protocol)])
-        if board_options:
-            for option_name, option_value in board_options.items():
-                option = "%s=%s" % (CommandBase._strip_arg(option_name), CommandBase._strip_arg(option_value))
-                args.extend([flags.BOARD_OPTIONS, option])
-        if encrypt_key:
-            args.extend([flags.ENCRYPT_KEY, CommandBase._strip_arg(encrypt_key)])
-        if keys_keychain:
-            args.extend([flags.KEYS_KEYCHAIN, CommandBase._strip_arg(keys_keychain)])
-        if sign_key:
-            args.extend([flags.SIGN_KEY, CommandBase._strip_arg(sign_key)])
-        if dump_profile is True:
-            args.append(flags.DUMP_PROFILE)
-        if profile:
-            args.extend([flags.PROFILE, CommandBase._strip_arg(profile)])
-        if verbose is True:
-            args.append(flags.VERBOSE)
-        args.append(CommandBase._strip_arg(sketch))
-        return self._exec(args)
+        return self._execute(
+            StrArgument(sketch),
+            board_options=CommaSeparatedStrStrDictFlag(board_options),
+            build_cache_path=StrFlag(build_cache_path),
+            build_path=StrFlag(build_path),
+            build_property=CommaSeparatedStrStrDictFlag(build_property),
+            clean=BoolFlag(clean),
+            discovery_timeout=StrFlag(discovery_timeout),
+            dump_profile=BoolFlag(dump_profile),
+            encrypt_key=StrFlag(encrypt_key),
+            export_binaries=BoolFlag(export_binaries),
+            fqbn=StrFlag(fqbn),
+            jobs=IntFlag(jobs),
+            keys_keychain=StrFlag(keys_keychain),
+            libraries=CommaSeparatedStrListFlag(libraries),
+            library=CommaSeparatedStrListFlag(library),
+            only_compilation_database=BoolFlag(only_compilation_database),
+            optimize_for_debug=BoolFlag(optimize_for_debug),
+            output_dir=StrFlag(output_dir),
+            port=StrFlag(port),
+            preprocess=BoolFlag(preprocess),
+            profile=StrFlag(profile),
+            programmer=StrFlag(programmer),
+            protocol=StrFlag(protocol),
+            quiet=BoolFlag(quiet),
+            show_properties=StrEnumEqualFlag(show_properties),
+            sign_key=StrFlag(sign_key),
+            upload=BoolFlag(upload),
+            verbose=BoolFlag(verbose),
+            verify=BoolFlag(verify),
+            warnings=StrEnumFlag(warnings)
+        )

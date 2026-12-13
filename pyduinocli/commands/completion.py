@@ -1,30 +1,34 @@
-from pyduinocli.commands.base import CommandBase
-from pyduinocli.constants import commands
-from pyduinocli.constants import flags
+from .abc import ExecutableCommand
+from ..parameters import Argument, Flag, StrArgument, StrEnumArgument, BoolFlag
+from ..options import Shell
 
 
-class CompletionCommand(CommandBase):
+class CompletionCommand(ExecutableCommand):
     """
     This class wraps the call to the :code:`completion` command of :code:`arduino-cli`.
     """
 
-    def __init__(self, base_args):
-        CommandBase.__init__(self, base_args)
-        self._base_args.append(commands.COMPLETION)
+    def __init__(self,
+                 *args: Argument,
+                 **flags: Flag):
+        super().__init__(*args, StrArgument("completion"), **flags)
 
-    def __call__(self, shell, no_description=None):
+    def __call__(self,
+                 shell: Shell,
+                 /,
+                 no_descriptions: bool | None = None):
         """
         Calls the :code:`completion` command
 
-        :param shell: The shell name that will use completition
+        :param shell: The shell name that will use completion
         :type shell: str
-        :param no_description: Disable completion description for shells that support it
-        :type no_description: bool or NoneTYpe
+        :param no_descriptions: Disable completion description for shells that support it
+        :type no_descriptions: bool or NoneTYpe
         :return: The output of the related command
         :rtype: dict
         """
-        args = []
-        if no_description is True:
-            args.append(flags.NO_DESCRIPTION)
-        args.append(CommandBase._strip_arg(shell))
-        return self._exec(args)
+        #FIXME: available only in text format
+        return self._execute(
+            StrEnumArgument(shell),
+            no_descriptions=BoolFlag(no_descriptions)
+        )

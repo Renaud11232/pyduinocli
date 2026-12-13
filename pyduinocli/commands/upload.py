@@ -1,20 +1,36 @@
-from pyduinocli.commands.base import CommandBase
-from pyduinocli.constants import commands
-from pyduinocli.constants import flags
+from .abc import ExecutableCommand
+from ..parameters import Argument, Flag, StrArgument, CommaSeparatedStrStrDictFlag, StrFlag, RepeatedStrStrDictFlag, BoolFlag
 
 
-class UploadCommand(CommandBase):
+class UploadCommand(ExecutableCommand):
     """
     This class wraps the call to the :code:`upload` command of :code:`arduino-cli`.
     """
 
-    def __init__(self, base_args):
-        CommandBase.__init__(self, base_args)
-        self._base_args.append(commands.UPLOAD)
+    def __init__(
+        self,
+        *args: Argument,
+        **flags: Flag
+    ):
+        super().__init__(*args, StrArgument("upload"), **flags)
 
-    def __call__(self, sketch=None, fqbn=None, input_dir=None, input_file=None, port=None, verify=None, programmer=None,
-                 discovery_timeout=None, protocol=None, board_options=None, profile=None, upload_fields=None,
-                 verbose=None):
+    def __call__(
+        self,
+        sketch: str | None = None,
+        /,
+        board_options: dict[str, str] | None = None,
+        discovery_timeout: str | None = None,
+        fqbn: str | None = None,
+        input_dir: str | None = None,
+        input_file: str | None = None,
+        port: str | None = None,
+        profile: str | None = None,
+        programmer: str | None = None,
+        protocol: str | None = None,
+        upload_field: dict[str, str] | None = None,
+        verbose: bool | None = None,
+        verify: bool | None = None
+    ):
         """
         Calls the :code:`upload` command
 
@@ -47,35 +63,18 @@ class UploadCommand(CommandBase):
         :return: The output of the related command
         :rtype: dict
         """
-        args = []
-        if fqbn:
-            args.extend([flags.FQBN, CommandBase._strip_arg(fqbn)])
-        if input_dir:
-            args.extend([flags.INPUT_DIR, CommandBase._strip_arg(input_dir)])
-        if input_file:
-            args.extend([flags.INPUT_FILE, CommandBase._strip_arg(input_file)])
-        if port:
-            args.extend([flags.PORT, CommandBase._strip_arg(port)])
-        if verify is True:
-            args.append(flags.VERIFY)
-        if sketch:
-            args.append(CommandBase._strip_arg(sketch))
-        if programmer:
-            args.extend([flags.PROGRAMMER, CommandBase._strip_arg(programmer)])
-        if discovery_timeout:
-            args.extend([flags.DISCOVERY_TIMEOUT, CommandBase._strip_arg(discovery_timeout)])
-        if protocol:
-            args.extend([flags.PROTOCOL, CommandBase._strip_arg(protocol)])
-        if board_options:
-            for option_name, option_value in board_options.items():
-                option = "%s=%s" % (CommandBase._strip_arg(option_name), CommandBase._strip_arg(option_value))
-                args.extend([flags.BOARD_OPTIONS, option])
-        if profile:
-            args.extend([flags.PROFILE, CommandBase._strip_arg(profile)])
-        if verbose is True:
-            args.append(flags.VERBOSE)
-        if upload_fields:
-            for key, value in upload_fields.items():
-                field = "%s=%s" % (CommandBase._strip_arg(key), CommandBase._strip_arg(value))
-                args.extend([flags.UPLOAD_FIELD, field])
-        return self._exec(args)
+        return self._execute(
+            StrArgument(sketch),
+            board_options=CommaSeparatedStrStrDictFlag(board_options),
+            discovery_timeout=StrFlag(discovery_timeout),
+            fqbn=StrFlag(fqbn),
+            input_dir=StrFlag(input_dir),
+            input_file=StrFlag(input_file),
+            port=StrFlag(port),
+            profile=StrFlag(profile),
+            programmer=StrFlag(programmer),
+            protocol=StrFlag(protocol),
+            upload_field=RepeatedStrStrDictFlag(upload_field),
+            verbose=BoolFlag(verbose),
+            verify=BoolFlag(verify)
+        )

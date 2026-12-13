@@ -1,20 +1,27 @@
-from pyduinocli.commands.base import CommandBase
-from pyduinocli.constants import commands
-from pyduinocli.constants import flags
+from .abc import ExecutableCommand
+from ..parameters import Argument, Flag, StrArgument, CommaSeparatedStrStrDictFlag, StrFlag, BoolFlag
 
 
-class BurnBootloaderCommand(CommandBase):
+class BurnBootloaderCommand(ExecutableCommand):
     """
     This class wraps the call to the :code:`burn-bootloader` command of :code:`arduino-cli`
     """
 
-    def __init__(self, base_args):
-        CommandBase.__init__(self, base_args)
-        self._base_args.append(commands.BURN_BOOTLOADER)
+    def __init__(self,
+                 *args: Argument,
+                 **flags: Flag):
+        super().__init__(*args, StrArgument("burn-bootloader"), **flags)
 
     def __call__(self,
-                 discovery_timeout=None, fqbn=None, port=None, programmer=None, protocol=None, verify=None,
-                 board_options=None, verbose=None):
+                 /,
+                 board_options: dict[str, str] | None = None,
+                 discovery_timeout: str | None = None,
+                 fqbn: str | None = None,
+                 port: str | None = None,
+                 programmer: str | None = None,
+                 protocol: str | None = None,
+                 verbose: bool | None = None,
+                 verify: bool | None = None):
         """
         Calls the :code:`burn-bootloader` command
 
@@ -37,23 +44,13 @@ class BurnBootloaderCommand(CommandBase):
         :return: The output of the related command
         :rtype: dict
         """
-        args = []
-        if discovery_timeout:
-            args.extend([flags.DISCOVERY_TIMEOUT, CommandBase._strip_arg(discovery_timeout)])
-        if fqbn:
-            args.extend([flags.FQBN, CommandBase._strip_arg(fqbn)])
-        if port:
-            args.extend([flags.PORT, CommandBase._strip_arg(port)])
-        if programmer:
-            args.extend([flags.PROGRAMMER, CommandBase._strip_arg(programmer)])
-        if protocol:
-            args.extend([flags.PROTOCOL, CommandBase._strip_arg(protocol)])
-        if verify is True:
-            args.append(flags.VERIFY)
-        if verbose is True:
-            args.append(flags.VERBOSE)
-        if board_options:
-            for option_name, option_value in board_options.items():
-                option = "%s=%s" % (CommandBase._strip_arg(option_name), CommandBase._strip_arg(option_value))
-                args.extend([flags.BOARD_OPTIONS, option])
-        return self._exec(args)
+        return self._execute(
+            board_options=CommaSeparatedStrStrDictFlag(board_options),
+            discovery_timeout=StrFlag(discovery_timeout),
+            fqbn=StrFlag(fqbn),
+            port=StrFlag(port),
+            programmer=StrFlag(programmer),
+            protocol=StrFlag(protocol),
+            verbose=BoolFlag(verbose),
+            verify=BoolFlag(verify)
+        )
