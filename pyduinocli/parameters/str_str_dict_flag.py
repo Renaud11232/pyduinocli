@@ -3,7 +3,7 @@ from .abc import Flag, Parameter
 
 class CommaSeparatedStrStrDictFlag(Flag[dict[str, str]]):
     def _convert(self, name: str, value: dict[str, str]) -> list[str]:
-        return [Flag._name(name), ",".join(*f"{Parameter._strip(k)}={Parameter._strip(v)}" for k, v in value.values())]
+        return [Flag._name(name), ",".join(f"{Parameter._strip(k)}={Parameter._strip(v)}" for k, v in value.items())]
 
 class RepeatedStrStrDictFlag(Flag[dict[str, str]]):
     def _convert(self, name: str, value: dict[str, str]) -> list[str]:

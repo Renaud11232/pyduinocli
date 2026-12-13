@@ -1,6 +1,5 @@
-from parameters import BoolFlag
 from .abc import ExecutableCommand
-from ..parameters import Argument, Flag, StrArgument, CommaSeparatedStrStrDictFlag, StrFlag, IntFlag, CommaSeparatedStrListFlag, StrEnumEqualFlag, StrEnumFlag
+from ..parameters import Argument, Flag, StrArgument, CommaSeparatedStrStrDictFlag, StrFlag, IntFlag, CommaSeparatedStrListFlag, BoolFlag, StrEnumEqualFlag, StrEnumFlag
 from ..options import ShowProperties, Warnings
 
 

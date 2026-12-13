@@ -4,7 +4,7 @@ from . import *
 class TestCompletionCommand(TestBase):
 
     def test_completion(self):
-        self.assertRaises(pyduinocli.ArduinoError, self._arduino.completion, shell="bash")
+        self.assertRaises(pyduinocli.ArduinoError, self._arduino.completion, pyduinocli.Shell.BASH)
 
 
 if __name__ == '__main__':
