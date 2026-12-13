@@ -2,7 +2,7 @@ import json
 from abc import ABC
 from subprocess import Popen, PIPE
 from ..parameters import Argument, Flag
-from pyduinocli.errors.arduinoerror import ArduinoError
+from ..errors.arduinoerror import ArduinoError
 
 
 class Command(ABC):
